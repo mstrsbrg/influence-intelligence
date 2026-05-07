@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="sv" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <title>Influence Intelligence v0.3 — Weave</title>
@@ -7,11 +7,59 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
 <style>
+  /* ============ TEMA-VARIABLER ============ */
+  :root {
+    --bg:        #0a0a0c;
+    --bg2:       #131316;
+    --bg3:       #18181c;
+    --bg4:       #0d0d10;
+    --border:    #1c1c22;
+    --border2:   #24242a;
+    --border3:   #2a2a32;
+    --text:      #e4e4e7;
+    --text2:     #a1a1aa;
+    --text3:     #71717a;
+    --text4:     #52525b;
+    --dot:       #1a1a20;
+    --node-person-bg: linear-gradient(135deg, #1f1a10 0%, #131316 100%);
+    --node-output-bg: linear-gradient(135deg, #0f1612 0%, #131316 100%);
+    --output-inner:   #0a0a0c;
+    --topbar-bg: rgba(10, 10, 12, 0.85);
+    --bar-bg:    rgba(10, 10, 12, 0.92);
+    --hint-bg:   rgba(19, 19, 22, 0.9);
+    --add-panel-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    --login-bg:  #0a0a0c;
+    --login-card:#131316;
+  }
+  [data-theme="light"] {
+    --bg:        #f0f0f2;
+    --bg2:       #ffffff;
+    --bg3:       #f4f4f6;
+    --bg4:       #eaeaed;
+    --border:    #e2e2e8;
+    --border2:   #d4d4dc;
+    --border3:   #c4c4ce;
+    --text:      #18181b;
+    --text2:     #52525b;
+    --text3:     #71717a;
+    --text4:     #a1a1aa;
+    --dot:       #d4d4dc;
+    --node-person-bg: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+    --node-output-bg: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+    --output-inner:   #f8f8fa;
+    --topbar-bg: rgba(255,255,255,0.88);
+    --bar-bg:    rgba(255,255,255,0.92);
+    --hint-bg:   rgba(255,255,255,0.92);
+    --add-panel-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    --login-bg:  #f0f0f2;
+    --login-card:#ffffff;
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body {
-    background: #0a0a0c;
-    color: #e4e4e7;
+    background: var(--bg);
+    color: var(--text);
     font-family: 'Inter', -apple-system, system-ui, sans-serif;
     font-size: 13px;
     line-height: 1.5;
@@ -19,8 +67,94 @@
     height: 100vh;
     width: 100vw;
     user-select: none;
+    transition: background 0.25s, color 0.25s;
   }
 
+  /* ============ LOGIN ============ */
+  .login-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--login-bg);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    transition: opacity 0.3s;
+  }
+  .login-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .login-brand {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .login-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 40px;
+  }
+  .pin-dots {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .pin-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border3);
+    background: transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .pin-dot.filled {
+    background: #facc15;
+    border-color: #facc15;
+  }
+  .pin-dot.error {
+    background: #fca5a5;
+    border-color: #fca5a5;
+  }
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 220px;
+  }
+  .pin-key {
+    height: 56px;
+    background: var(--login-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.1s, transform 0.1s;
+    font-family: 'Inter', sans-serif;
+  }
+  .pin-key:hover { background: var(--bg3); }
+  .pin-key:active { transform: scale(0.94); background: var(--bg3); }
+  .pin-key.wide { grid-column: span 2; font-size: 13px; color: var(--text3); }
+  .pin-key.del { font-size: 16px; color: var(--text3); }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  .pin-dots.shake { animation: shake 0.4s ease; }
+
+  /* ============ TOPBAR ============ */
   .topbar {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -29,68 +163,83 @@
     align-items: center;
     gap: 20px;
     padding: 0 20px;
-    border-bottom: 1px solid #1c1c22;
-    background: rgba(10, 10, 12, 0.85);
+    border-bottom: 1px solid var(--border);
+    background: var(--topbar-bg);
     backdrop-filter: blur(8px);
     z-index: 100;
     font-size: 12px;
-    color: #a1a1aa;
+    color: var(--text2);
+    transition: background 0.25s, border-color 0.25s;
   }
   .brand {
     font-family: 'Source Serif 4', Georgia, serif;
     font-weight: 500;
     font-size: 17px;
-    color: #e4e4e7;
+    color: var(--text);
     letter-spacing: -0.01em;
   }
   .topbar-tools {
     display: flex; gap: 4px;
     padding-left: 14px;
-    border-left: 1px solid #24242a;
+    border-left: 1px solid var(--border2);
   }
   .tool-btn {
     width: 28px; height: 28px;
     display: flex; align-items: center; justify-content: center;
     border-radius: 6px; cursor: pointer;
-    color: #71717a; background: transparent; border: none;
+    color: var(--text3); background: transparent; border: none;
     font-size: 13px;
   }
-  .tool-btn:hover, .tool-btn.active { background: #18181c; color: #e4e4e7; }
+  .tool-btn:hover, .tool-btn.active { background: var(--bg3); color: var(--text); }
   .topbar-action {
-    color: #a1a1aa;
+    color: var(--text2);
     padding: 6px 11px;
     cursor: pointer;
     border-radius: 6px;
     font-size: 12px;
   }
-  .topbar-action:hover { background: #18181c; color: #e4e4e7; }
+  .topbar-action:hover { background: var(--bg3); color: var(--text); }
   .add-btn { color: #facc15; }
-  .topbar-right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+  .topbar-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  /* Tema-toggle */
+  .theme-toggle {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; cursor: pointer;
+    color: var(--text3); background: transparent; border: none;
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+  .theme-toggle:hover { background: var(--bg3); color: var(--text); }
+
   .zoom-controls {
     display: flex; align-items: center; gap: 2px;
-    background: #131316;
-    border: 1px solid #1c1c22;
+    background: var(--bg2);
+    border: 1px solid var(--border);
     border-radius: 6px;
     padding: 2px;
   }
   .zoom-btn {
     width: 24px; height: 24px;
     background: transparent; border: none;
-    color: #a1a1aa; cursor: pointer;
+    color: var(--text2); cursor: pointer;
     border-radius: 4px;
     font-size: 14px;
   }
-  .zoom-btn:hover { background: #18181c; color: #e4e4e7; }
-  .zoom-val { padding: 0 7px; font-size: 11px; color: #a1a1aa; font-variant-numeric: tabular-nums; }
+  .zoom-btn:hover { background: var(--bg3); color: var(--text); }
+  .zoom-val { padding: 0 7px; font-size: 11px; color: var(--text2); font-variant-numeric: tabular-nums; }
 
+  /* ============ CANVAS ============ */
   .canvas-area {
     position: fixed;
     top: 50px; left: 0; right: 0; bottom: 44px;
     overflow: hidden;
-    background: #0a0a0c;
-    background-image: radial-gradient(circle, #1a1a20 1px, transparent 1px);
+    background: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
     background-size: 24px 24px;
     cursor: grab;
+    transition: background-color 0.25s;
   }
   .canvas-area.panning { cursor: grabbing; }
   .canvas-area.connecting { cursor: crosshair; }
@@ -118,83 +267,65 @@
     cursor: pointer;
     transition: stroke 0.15s;
   }
+  [data-theme="light"] .wire { stroke: #c4c4ce; }
   .wire:hover { stroke: #fca5a5; stroke-width: 2; }
   .wire.live { stroke: #86efac; }
-  .wire.base { stroke: #3a3a45; stroke-dasharray: 4 4; }
+  .wire.base { stroke-dasharray: 4 4; }
+  [data-theme="dark"] .wire.base { stroke: #3a3a45; }
+  [data-theme="light"] .wire.base { stroke: #c4c4ce; }
   .wire.dragging { stroke: #facc15; stroke-dasharray: 5 5; }
 
+  /* ============ NODER ============ */
   .node {
     position: absolute;
-    background: #131316;
-    border: 1px solid #1c1c22;
+    background: var(--bg2);
+    border: 1px solid var(--border);
     border-radius: 10px;
     overflow: visible;
     z-index: 5;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.25s;
     cursor: move;
   }
-  .node:hover { border-color: #2a2a32; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4); }
+  .node:hover { border-color: var(--border3); box-shadow: 0 4px 24px rgba(0,0,0,0.15); }
   .node.selected { border-color: #facc15; }
   .node.locked { opacity: 0.4; pointer-events: none; }
-  .node.dragging { box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6); }
+  .node.dragging { box-shadow: 0 8px 40px rgba(0,0,0,0.2); }
 
-  .node.person { width: 280px; border-color: #facc15; background: linear-gradient(135deg, #1f1a10 0%, #131316 100%); }
+  .node.person { width: 280px; border-color: #facc15; background: var(--node-person-bg); }
   .node.base-svc { width: 220px; }
   .node.addon { width: 240px; }
-  .node.output { width: 360px; border-color: #86efac; background: linear-gradient(135deg, #0f1612 0%, #131316 100%); }
+  .node.output { width: 360px; border-color: #86efac; background: var(--node-output-bg); }
 
   .node-head {
     padding: 11px 14px;
-    border-bottom: 1px solid #1c1c22;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     gap: 9px;
   }
-  .node.output .node-head { border-bottom-color: #1c2920; }
-  .node.person .node-head { border-bottom-color: #2a2218; }
-
-  .node-icon {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
+  .node-icon { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .node-titles { flex: 1; min-width: 0; }
-  .node-title {
-    font-size: 11px;
-    color: #e4e4e7;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-  .node-subtitle {
-    font-size: 10px;
-    color: #71717a;
-    margin-top: 1px;
-  }
+  .node-title { font-size: 11px; color: var(--text); font-weight: 500; line-height: 1.3; }
+  .node-subtitle { font-size: 10px; color: var(--text3); margin-top: 1px; }
   .node-price {
-    font-size: 10px;
-    color: #facc15;
+    font-size: 10px; color: #facc15;
     font-variant-numeric: tabular-nums;
     padding: 2px 6px;
-    background: rgba(250, 204, 21, 0.08);
-    border-radius: 4px;
-    white-space: nowrap;
+    background: rgba(250,204,21,0.08);
+    border-radius: 4px; white-space: nowrap;
   }
   .node-body { padding: 12px 14px; }
-  .node-status-tag {
-    font-size: 9px;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-  .node-status-tag.q3 { color: #67e8f9; background: rgba(103, 232, 249, 0.08); }
-  .node-status-tag.q4 { color: #a1a1aa; background: #1c1c22; }
-  .node-status-tag.included { color: #86efac; background: rgba(134, 239, 172, 0.08); }
+  .node-status-tag { font-size: 9px; padding: 2px 6px; border-radius: 4px; }
+  .node-status-tag.q3 { color: #67e8f9; background: rgba(103,232,249,0.08); }
+  .node-status-tag.q4 { color: var(--text2); background: var(--bg3); }
+  .node-status-tag.included { color: #86efac; background: rgba(134,239,172,0.08); }
 
-  /* Ports */
+  /* Portar */
   .port {
     position: absolute;
     width: 12px; height: 12px;
-    background: #131316;
-    border: 1.5px solid #52525b;
+    background: var(--bg2);
+    border: 1.5px solid var(--text4);
     border-radius: 50%;
     cursor: crosshair;
     z-index: 10;
@@ -210,308 +341,141 @@
   .port.connected.input-port { transform: translateY(-50%); }
   .port.connected.output-port { transform: translateY(-50%); }
 
-  /* Person-node innehåll */
-  .person-head {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
+  /* Person */
+  .person-head { display: flex; gap: 12px; margin-bottom: 10px; }
   .person-avatar {
-    width: 44px; height: 44px;
-    border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 500;
-    flex-shrink: 0;
+    font-size: 14px; font-weight: 500; flex-shrink: 0;
   }
   .person-name {
     font-family: 'Source Serif 4', Georgia, serif;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 1.1;
+    font-size: 16px; font-weight: 500; line-height: 1.1;
+    color: var(--text);
   }
-  .person-handle { font-size: 10px; color: #71717a; margin-top: 2px; }
-  .person-meta {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #1c1c22;
-  }
-  .platform-pill {
-    font-size: 9px;
-    color: #a1a1aa;
-    padding: 2px 6px;
-    background: #1c1c22;
-    border-radius: 3px;
-  }
-  .person-switcher {
-    display: flex;
-    gap: 4px;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #1c1c22;
-  }
+  .person-handle { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .person-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .platform-pill { font-size: 9px; color: var(--text2); padding: 2px 6px; background: var(--bg3); border-radius: 3px; }
+  .person-switcher { display: flex; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
   .switch-btn {
-    flex: 1;
-    padding: 5px 6px;
-    background: transparent;
-    border: 1px solid #1c1c22;
-    border-radius: 5px;
-    color: #71717a;
-    font-size: 10px;
-    cursor: pointer;
-    font-family: inherit;
+    flex: 1; padding: 5px 6px;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text3);
+    font-size: 10px; cursor: pointer; font-family: inherit;
   }
-  .switch-btn:hover { background: #18181c; color: #e4e4e7; }
-  .switch-btn.active { background: #18181c; color: #facc15; border-color: #facc15; }
+  .switch-btn:hover { background: var(--bg3); color: var(--text); }
+  .switch-btn.active { background: var(--bg3); color: #facc15; border-color: #facc15; }
 
-  /* Base service-noder */
-  .svc-data {
-    font-size: 11px;
-  }
-  .svc-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 0;
-  }
-  .svc-row + .svc-row { border-top: 1px solid #1c1c22; }
-  .svc-label { color: #a1a1aa; }
-  .svc-val { color: #e4e4e7; font-variant-numeric: tabular-nums; }
-  .svc-mini-bar {
-    height: 4px;
-    background: #1c1c22;
-    border-radius: 2px;
-    margin-top: 6px;
-    overflow: hidden;
-  }
-  .svc-mini-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #facc15, #f59e0b);
-  }
-  .svc-spark {
-    width: 100%;
-    height: 30px;
-    margin-top: 4px;
-  }
+  /* Base-noder */
+  .svc-data { font-size: 11px; }
+  .svc-row { display: flex; justify-content: space-between; padding: 4px 0; }
+  .svc-row + .svc-row { border-top: 1px solid var(--border); }
+  .svc-label { color: var(--text2); }
+  .svc-val { color: var(--text); font-variant-numeric: tabular-nums; }
+  .svc-mini-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .svc-mini-fill { height: 100%; background: linear-gradient(90deg, #facc15, #f59e0b); }
+  .svc-spark { width: 100%; height: 30px; margin-top: 4px; }
 
-  /* Add-on noder */
-  .addon-preview {
-    font-size: 11px;
-    color: #a1a1aa;
-    line-height: 1.5;
-    font-style: italic;
-  }
-  .addon-meta {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #1c1c22;
-    font-size: 10px;
-    color: #71717a;
-  }
+  /* Addon */
+  .addon-preview { font-size: 11px; color: var(--text2); line-height: 1.5; font-style: italic; }
+  .addon-meta { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 10px; color: var(--text3); }
   .quote-mini {
-    padding: 6px 8px;
-    background: #0d0d10;
-    border-left: 2px solid #c4b5fd;
-    border-radius: 4px;
-    font-size: 10px;
-    color: #d4d4d8;
-    line-height: 1.4;
-    font-style: italic;
+    padding: 6px 8px; background: var(--bg4);
+    border-left: 2px solid #c4b5fd; border-radius: 4px;
+    font-size: 10px; color: var(--text); line-height: 1.4; font-style: italic;
   }
 
-  /* Output-node */
+  /* Output */
   .output-preview {
-    background: #0a0a0c;
-    border: 1px solid #1c1c22;
-    border-radius: 6px;
-    padding: 10px;
-    min-height: 220px;
+    background: var(--output-inner); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px; min-height: 220px;
   }
-  .output-empty {
-    text-align: center;
-    color: #52525b;
-    font-size: 11px;
-    padding: 60px 10px;
-    font-style: italic;
-  }
-  .output-section {
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #1c1c22;
-  }
+  .output-empty { text-align: center; color: var(--text4); font-size: 11px; padding: 60px 10px; font-style: italic; }
+  .output-section { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
   .output-section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-  .output-section-label {
-    font-size: 9px;
-    color: #71717a;
-    letter-spacing: 0.06em;
-    margin-bottom: 6px;
-  }
-  .output-content {
-    font-size: 11px;
-    color: #d4d4d8;
-    line-height: 1.5;
-  }
-  .output-stat-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
+  .output-section-label { font-size: 9px; color: var(--text3); letter-spacing: 0.06em; margin-bottom: 6px; }
+  .output-content { font-size: 11px; color: var(--text); line-height: 1.5; }
+  .output-stat-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
   .output-stat .num {
     font-family: 'Source Serif 4', Georgia, serif;
-    font-size: 16px;
-    color: #e4e4e7;
-    font-variant-numeric: tabular-nums;
+    font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums;
   }
-  .output-stat .lbl { font-size: 9px; color: #71717a; }
+  .output-stat .lbl { font-size: 9px; color: var(--text3); }
   .output-summary {
-    margin-top: 12px;
-    padding: 10px;
-    background: rgba(134, 239, 172, 0.05);
-    border: 1px solid rgba(134, 239, 172, 0.15);
-    border-radius: 6px;
-    font-size: 10px;
-    color: #86efac;
+    margin-top: 12px; padding: 10px;
+    background: rgba(134,239,172,0.05);
+    border: 1px solid rgba(134,239,172,0.15);
+    border-radius: 6px; font-size: 10px; color: #86efac;
   }
 
   /* Add panel */
   .add-panel {
-    position: fixed;
-    top: 60px;
-    left: 16px;
-    width: 300px;
-    max-height: calc(100vh - 120px);
-    background: #131316;
-    border: 1px solid #24242a;
-    border-radius: 12px;
-    padding: 14px;
-    z-index: 60;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-    display: none;
-    overflow-y: auto;
+    position: fixed; top: 60px; left: 16px;
+    width: 300px; max-height: calc(100vh - 120px);
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 14px;
+    z-index: 60; box-shadow: var(--add-panel-shadow);
+    display: none; overflow-y: auto;
   }
   .add-panel.open { display: block; }
-  .add-panel-head {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #1c1c22;
-  }
-  .add-panel-title { font-size: 12px; font-weight: 500; color: #e4e4e7; }
-  .add-panel-close {
-    background: none; border: none; color: #71717a;
-    cursor: pointer; font-size: 16px; padding: 2px 6px;
-  }
-  .add-row {
-    padding: 9px 11px;
-    border: 1px solid #1c1c22;
-    border-radius: 7px;
-    margin-bottom: 5px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .add-row:hover:not(.disabled):not(.added) { background: #18181c; border-color: #2a2a32; }
+  .add-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .add-panel-title { font-size: 12px; font-weight: 500; color: var(--text); }
+  .add-panel-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 2px 6px; }
+  .add-row { padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 5px; cursor: pointer; transition: all 0.15s; }
+  .add-row:hover:not(.disabled):not(.added) { background: var(--bg3); border-color: var(--border3); }
   .add-row.disabled, .add-row.added { opacity: 0.45; cursor: not-allowed; }
-  .add-row-head {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 2px;
-  }
-  .add-row-name { font-size: 12px; font-weight: 500; color: #e4e4e7; }
+  .add-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .add-row-name { font-size: 12px; font-weight: 500; color: var(--text); }
   .add-row-price { font-size: 11px; color: #facc15; font-variant-numeric: tabular-nums; }
-  .add-row-desc { font-size: 10px; color: #71717a; line-height: 1.4; }
+  .add-row-desc { font-size: 10px; color: var(--text3); line-height: 1.4; }
   .add-row.disabled .add-row-price { color: #67e8f9; }
 
   /* Bottom bar */
   .bottom-bar {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    height: 44px;
-    background: rgba(10, 10, 12, 0.92);
-    backdrop-filter: blur(12px);
-    border-top: 1px solid #1c1c22;
-    display: flex;
-    align-items: center;
-    padding: 0 18px;
-    z-index: 50;
-    gap: 14px;
-    font-size: 12px;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 44px; background: var(--bar-bg);
+    backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 18px;
+    z-index: 50; gap: 14px; font-size: 12px;
+    transition: background 0.25s, border-color 0.25s;
   }
   .user-block { display: flex; align-items: center; gap: 9px; }
   .user-avatar {
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    background: #fca5a5;
-    color: #0a0a0c;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #fca5a5; color: #0a0a0c;
     display: flex; align-items: center; justify-content: center;
     font-size: 10px; font-weight: 500;
   }
   .user-info { line-height: 1.2; }
-  .user-name { font-size: 11px; color: #e4e4e7; }
-  .user-status {
-    font-size: 10px;
-    color: #86efac;
-    display: flex; align-items: center; gap: 4px;
-  }
-  .user-status::before {
-    content: '';
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    background: #86efac;
-  }
-  .total-block {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .total-label { color: #71717a; font-size: 10px; letter-spacing: 0.05em; }
+  .user-name { font-size: 11px; color: var(--text); }
+  .user-status { font-size: 10px; color: #86efac; display: flex; align-items: center; gap: 4px; }
+  .user-status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #86efac; }
+  .total-block { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .total-label { color: var(--text3); font-size: 10px; letter-spacing: 0.05em; }
   .total-num {
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #facc15;
-    font-variant-numeric: tabular-nums;
-    transition: transform 0.2s;
-    letter-spacing: -0.01em;
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+    color: #facc15; font-variant-numeric: tabular-nums;
+    transition: transform 0.2s; letter-spacing: -0.01em;
   }
   .total-num.pulse { transform: scale(1.06); }
-  .total-detail { font-size: 10px; color: #52525b; }
+  .total-detail { font-size: 10px; color: var(--text4); }
   .share-btn {
-    padding: 6px 13px;
-    background: rgba(134, 239, 172, 0.08);
-    border: 1px solid #86efac;
-    color: #86efac;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 500;
-    cursor: pointer;
-    font-family: inherit;
+    padding: 6px 13px; background: rgba(134,239,172,0.08);
+    border: 1px solid #86efac; color: #86efac;
+    border-radius: 6px; font-size: 11px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
   }
-  .share-btn:hover { background: rgba(134, 239, 172, 0.14); }
-  .share-btn.disabled {
-    background: transparent;
-    border-color: #24242a;
-    color: #52525b;
-    cursor: not-allowed;
-  }
+  .share-btn:hover { background: rgba(134,239,172,0.14); }
+  .share-btn.disabled { background: transparent; border-color: var(--border2); color: var(--text4); cursor: not-allowed; }
 
   /* Hint */
   .hint {
-    position: fixed;
-    bottom: 60px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 11px;
-    color: #71717a;
-    background: rgba(19, 19, 22, 0.9);
-    border: 1px solid #1c1c22;
-    border-radius: 100px;
-    padding: 7px 16px;
-    z-index: 70;
-    backdrop-filter: blur(8px);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s;
+    position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--text2);
+    background: var(--hint-bg); border: 1px solid var(--border);
+    border-radius: 100px; padding: 7px 16px; z-index: 70;
+    backdrop-filter: blur(8px); pointer-events: none;
+    opacity: 0; transition: opacity 0.2s;
   }
   .hint.visible { opacity: 1; }
 
@@ -524,6 +488,33 @@
 </head>
 <body>
 
+<!-- ============ LOGIN ============ -->
+<div class="login-screen" id="login-screen">
+  <div class="login-brand">Jung OS</div>
+  <div class="login-sub">Influence Intelligence · v0.3</div>
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot" id="d0"></div>
+    <div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div>
+    <div class="pin-dot" id="d3"></div>
+  </div>
+  <div class="pin-pad">
+    <div class="pin-key" data-digit="1">1</div>
+    <div class="pin-key" data-digit="2">2</div>
+    <div class="pin-key" data-digit="3">3</div>
+    <div class="pin-key" data-digit="4">4</div>
+    <div class="pin-key" data-digit="5">5</div>
+    <div class="pin-key" data-digit="6">6</div>
+    <div class="pin-key" data-digit="7">7</div>
+    <div class="pin-key" data-digit="8">8</div>
+    <div class="pin-key" data-digit="9">9</div>
+    <div class="pin-key wide" id="pin-clear">Rensa</div>
+    <div class="pin-key" data-digit="0">0</div>
+    <div class="pin-key del" id="pin-del">⌫</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
 <div class="topbar">
   <span class="brand">Jung OS</span>
   <div class="topbar-tools">
@@ -535,6 +526,7 @@
   <span class="topbar-action" id="auto-layout">Auto-layout</span>
   <span class="topbar-action add-btn" id="add-node-btn">+ Nod</span>
   <div class="topbar-right">
+    <button class="theme-toggle" id="theme-toggle" title="Byt tema">☀️</button>
     <div class="zoom-controls">
       <button class="zoom-btn" id="zoom-out">−</button>
       <span class="zoom-val" id="zoom-val">70%</span>
@@ -577,819 +569,468 @@
 </div>
 
 <script>
-// ============ DATA ============
+// ============ PIN ============
+const CORRECT_PIN = '2026';
+let pinEntry = '';
 
+function updateDots() {
+  for (let i = 0; i < 4; i++) {
+    const dot = document.getElementById('d' + i);
+    dot.classList.toggle('filled', i < pinEntry.length);
+    dot.classList.remove('error');
+  }
+}
+
+function pinInput(digit) {
+  if (pinEntry.length >= 4) return;
+  pinEntry += digit;
+  updateDots();
+  if (pinEntry.length === 4) {
+    if (pinEntry === CORRECT_PIN) {
+      const screen = document.getElementById('login-screen');
+      screen.classList.add('hidden');
+      setTimeout(() => screen.style.display = 'none', 320);
+    } else {
+      const dots = document.getElementById('pin-dots');
+      for (let i = 0; i < 4; i++) document.getElementById('d' + i).classList.add('error');
+      dots.classList.add('shake');
+      setTimeout(() => { dots.classList.remove('shake'); pinEntry = ''; updateDots(); }, 500);
+    }
+  }
+}
+
+document.querySelectorAll('.pin-key[data-digit]').forEach(k => {
+  k.addEventListener('click', () => pinInput(k.dataset.digit));
+});
+document.getElementById('pin-del').addEventListener('click', () => {
+  pinEntry = pinEntry.slice(0, -1); updateDots();
+});
+document.getElementById('pin-clear').addEventListener('click', () => {
+  pinEntry = ''; updateDots();
+});
+document.addEventListener('keydown', e => {
+  if (document.getElementById('login-screen').style.display === 'none') return;
+  if (e.key >= '0' && e.key <= '9') pinInput(e.key);
+  if (e.key === 'Backspace') { pinEntry = pinEntry.slice(0, -1); updateDots(); }
+});
+
+// ============ TEMA ============
+const themeBtn = document.getElementById('theme-toggle');
+themeBtn.addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.dataset.theme === 'dark';
+  html.dataset.theme = isDark ? 'light' : 'dark';
+  themeBtn.textContent = isDark ? '🌙' : '☀️';
+});
+
+// ============ DATA ============
 const SUBJECTS = {
   margaux: {
-    id: 'margaux',
-    name: 'Margaux Dietz',
-    handle: '@margauxdietz',
-    initials: 'MD',
-    color: '#facc15',
-    followers: '890K',
-    platforms: ['Instagram', 'YouTube', 'Podcast'],
-    engagement: 2.8,
-    engagementDelta: -0.3,
-    reach: '4.2M',
-    posts: 14,
-    demoTop: 'K 25-44',
-    demoSplit: 71,
-    sparkline: [42, 45, 41, 48, 52, 49, 55, 58, 54, 61, 57, 62],
-    trendDelta: 47,
-    trendNote: 'polariserande, lojal kärna',
-    collabs: ['NA-KD', 'Estrid', 'House of Dagmar', 'Foreo'],
-    focusQuote: 'Hon säger saker andra inte vågar.',
-    focusAttr: 'F, 24, Stockholm',
+    id: 'margaux', name: 'Margaux Dietz', handle: '@margauxdietz', initials: 'MD', color: '#facc15',
+    followers: '890K', platforms: ['Instagram', 'YouTube', 'Podcast'],
+    engagement: 2.8, engagementDelta: -0.3, reach: '4.2M', posts: 14,
+    demoTop: 'K 25-44', demoSplit: 71,
+    sparkline: [42,45,41,48,52,49,55,58,54,61,57,62], trendDelta: 47, trendNote: 'polariserande, lojal kärna',
+    collabs: ['NA-KD','Estrid','House of Dagmar','Foreo'],
+    focusQuote: 'Hon säger saker andra inte vågar.', focusAttr: 'F, 24, Stockholm',
     focusSummary: '4 av 5 panellister känner till. Splittrad, hög awareness.',
-    curatorTake: 'Margaux är inte en creator längre, hon är en mediepersonlighet.',
-    networkCount: 6,
+    curatorTake: 'Margaux är inte en creator längre, hon är en mediepersonlighet.', networkCount: 6,
   },
   felix: {
-    id: 'felix',
-    name: 'Felix Recenas',
-    handle: '@felixrecenas',
-    initials: 'FR',
-    color: '#67e8f9',
-    followers: '410K',
-    platforms: ['Instagram', 'TikTok', 'YouTube'],
-    engagement: 5.4,
-    engagementDelta: 0.8,
-    reach: '2.1M',
-    posts: 9,
-    demoTop: 'M 18-29',
-    demoSplit: 68,
-    sparkline: [28, 32, 30, 35, 38, 41, 39, 44, 47, 45, 51, 54],
-    trendDelta: 93,
-    trendNote: 'breddar mot live och format-tv',
-    collabs: ['Lyca Mobile', 'Plejmo', 'Lendo'],
-    focusQuote: 'Han är rolig på riktigt, inte content-rolig.',
-    focusAttr: 'M, 22, Stockholm',
+    id: 'felix', name: 'Felix Recenas', handle: '@felixrecenas', initials: 'FR', color: '#67e8f9',
+    followers: '410K', platforms: ['Instagram', 'TikTok', 'YouTube'],
+    engagement: 5.4, engagementDelta: 0.8, reach: '2.1M', posts: 9,
+    demoTop: 'M 18-29', demoSplit: 68,
+    sparkline: [28,32,30,35,38,41,39,44,47,45,51,54], trendDelta: 93, trendNote: 'breddar mot live och format-tv',
+    collabs: ['Lyca Mobile','Plejmo','Lendo'],
+    focusQuote: 'Han är rolig på riktigt, inte content-rolig.', focusAttr: 'M, 22, Stockholm',
     focusSummary: 'Stark igenkänning 18-25, hög köpvilja.',
-    curatorTake: 'Felix är på väg från creator till format-skapare.',
-    networkCount: 4,
+    curatorTake: 'Felix är på väg från creator till format-skapare.', networkCount: 4,
   },
   janni: {
-    id: 'janni',
-    name: 'Janni Olsson Delér',
-    handle: '@jannideler',
-    initials: 'JD',
-    color: '#86efac',
-    followers: '720K',
-    platforms: ['Instagram', 'Blogg'],
-    engagement: 3.1,
-    engagementDelta: 0.1,
-    reach: '3.4M',
-    posts: 11,
-    demoTop: 'K 30-44',
-    demoSplit: 84,
-    sparkline: [55, 54, 56, 58, 57, 60, 59, 62, 61, 63, 62, 64],
-    trendDelta: 16,
-    trendNote: 'stabil, premium-konsistent',
-    collabs: ['Volvo', 'Ralph Lauren', 'Aesop'],
-    focusQuote: 'Aspirational utan att kännas oäkta.',
-    focusAttr: 'K, 36, Stockholm',
+    id: 'janni', name: 'Janni Olsson Delér', handle: '@jannideler', initials: 'JD', color: '#86efac',
+    followers: '720K', platforms: ['Instagram', 'Blogg'],
+    engagement: 3.1, engagementDelta: 0.1, reach: '3.4M', posts: 11,
+    demoTop: 'K 30-44', demoSplit: 84,
+    sparkline: [55,54,56,58,57,60,59,62,61,63,62,64], trendDelta: 16, trendNote: 'stabil, premium-konsistent',
+    collabs: ['Volvo','Ralph Lauren','Aesop'],
+    focusQuote: 'Aspirational utan att kännas oäkta.', focusAttr: 'K, 36, Stockholm',
     focusSummary: 'Hög trovärdighet 30-45, premium-ROI.',
-    curatorTake: 'Janni är ren utan att vara tråkig.',
-    networkCount: 4,
+    curatorTake: 'Janni är ren utan att vara tråkig.', networkCount: 4,
   }
 };
 
-// Definition av alla nod-typer
 const NODE_DEFS = {
-  person: { type: 'person', label: 'Subjekt', kind: 'person', price: 0, included: true, color: '#facc15', height: 220 },
-
-  // Bastjänster, alla ingår
-  engagement: { type: 'engagement', label: 'Engagement', subtitle: 'KPI:er senaste 30 dagar', kind: 'base', price: 0, included: true, color: '#67e8f9', height: 130 },
-  demographics: { type: 'demographics', label: 'Demografi', subtitle: 'publik-fördelning', kind: 'base', price: 0, included: true, color: '#c4b5fd', height: 100 },
-  trends: { type: 'trends', label: 'Trender', subtitle: '12 mån sparkline', kind: 'base', price: 0, included: true, color: '#86efac', height: 110 },
-  collabs: { type: 'collabs', label: 'Senaste samarbeten', subtitle: '4 aktiva varumärken', kind: 'base', price: 0, included: true, color: '#fca5a5', height: 130 },
-
-  // Tillägg
-  focus: { type: 'focus', label: 'Focus group', subtitle: '5 frågor, kuraterat panelresultat', kind: 'addon', price: 30000, status: 'live', color: '#c4b5fd', height: 150 },
-  curator: { type: 'curator', label: 'Jung curator pick', subtitle: 'signerad take från strateg', kind: 'addon', price: 5000, status: 'live', color: '#facc15', height: 130 },
-  network: { type: 'network', label: 'Network graph', subtitle: 'kopplingar och agent-cluster', kind: 'addon', price: 15000, status: 'live', color: '#86efac', height: 110 },
-  custom: { type: 'custom', label: 'Custom research', subtitle: 'specifik fråga till strateg', kind: 'addon', price: 15000, status: 'live', color: '#67e8f9', height: 110 },
-  cultural: { type: 'cultural', label: 'Cultural reference', subtitle: 'pop-kulturell kontext', kind: 'addon', price: 10000, status: 'q3', color: '#a1a1aa', height: 100 },
-  roi: { type: 'roi', label: 'Predictive ROI', subtitle: 'kampanj-avkastning', kind: 'addon', price: 20000, status: 'q3', color: '#a1a1aa', height: 100 },
-  crisis: { type: 'crisis', label: 'Crisis exposure', subtitle: 'skandalrisk', kind: 'addon', price: 25000, status: 'q4', color: '#a1a1aa', height: 100 },
-
-  // Output
-  output: { type: 'output', label: 'Dashboard', subtitle: 'live preview, delas via länk', kind: 'output', price: 0, included: true, color: '#86efac', height: 320 },
+  person:      { type:'person',      label:'Subjekt',              kind:'person', price:0,     included:true,  color:'#facc15', height:220 },
+  engagement:  { type:'engagement',  label:'Engagement',           subtitle:'KPI:er senaste 30 dagar',         kind:'base',  price:0,     included:true,  color:'#67e8f9', height:130 },
+  demographics:{ type:'demographics',label:'Demografi',            subtitle:'publik-fördelning',               kind:'base',  price:0,     included:true,  color:'#c4b5fd', height:100 },
+  trends:      { type:'trends',      label:'Trender',              subtitle:'12 mån sparkline',                kind:'base',  price:0,     included:true,  color:'#86efac', height:110 },
+  collabs:     { type:'collabs',     label:'Senaste samarbeten',   subtitle:'4 aktiva varumärken',             kind:'base',  price:0,     included:true,  color:'#fca5a5', height:130 },
+  focus:       { type:'focus',       label:'Focus group',          subtitle:'5 frågor, kuraterat panelresultat',kind:'addon', price:30000, status:'live',  color:'#c4b5fd', height:150 },
+  curator:     { type:'curator',     label:'Jung curator pick',    subtitle:'signerad take från strateg',      kind:'addon', price:5000,  status:'live',  color:'#facc15', height:130 },
+  network:     { type:'network',     label:'Network graph',        subtitle:'kopplingar och agent-cluster',    kind:'addon', price:15000, status:'live',  color:'#86efac', height:110 },
+  custom:      { type:'custom',      label:'Custom research',      subtitle:'specifik fråga till strateg',     kind:'addon', price:15000, status:'live',  color:'#67e8f9', height:110 },
+  cultural:    { type:'cultural',    label:'Cultural reference',   subtitle:'pop-kulturell kontext',           kind:'addon', price:10000, status:'q3',    color:'#a1a1aa', height:100 },
+  roi:         { type:'roi',         label:'Predictive ROI',       subtitle:'kampanj-avkastning',              kind:'addon', price:20000, status:'q3',    color:'#a1a1aa', height:100 },
+  crisis:      { type:'crisis',      label:'Crisis exposure',      subtitle:'skandalrisk',                     kind:'addon', price:25000, status:'q4',    color:'#a1a1aa', height:100 },
+  output:      { type:'output',      label:'Dashboard',            subtitle:'live preview, delas via länk',    kind:'output',price:0,     included:true,  color:'#86efac', height:320 },
 };
 
-const fmt = n => n.toLocaleString('sv-SE').replace(/,/g, ' ');
+const fmt = n => n.toLocaleString('sv-SE').replace(/,/g,' ');
 
 // ============ STATE ============
-
 const state = {
   subject: 'margaux',
-  // Nod-instanser med positioner
-  nodes: {},
-  // Connections: array av { from: nodeId, to: nodeId, kind: 'base' | 'live' }
-  wires: [],
-  zoom: 0.7,
-  panX: 0,
-  panY: 0,
-  // För drag av nod
-  draggingNode: null,
-  dragNodeOffset: { x: 0, y: 0 },
-  // För drag av wire
-  draggingWire: null, // { from: nodeId, fromX, fromY, toX, toY }
-  // För panning
-  isPanning: false,
-  panStart: { x: 0, y: 0 },
+  nodes: {}, wires: [],
+  zoom: 0.7, panX: 0, panY: 0,
+  draggingNode: null, dragNodeOffset: { x:0, y:0 },
+  draggingWire: null,
+  isPanning: false, panStart: { x:0, y:0 },
 };
 
-// ============ INIT NODES ============
-
 function buildInitialNodes() {
-  const nodes = {};
-
-  // Person centralt-vänster
-  nodes.person = { id: 'person', type: 'person', x: 200, y: 700 };
-
-  // Bastjänster i kolumn till höger om person
-  nodes.engagement = { id: 'engagement', type: 'engagement', x: 580, y: 380 };
-  nodes.demographics = { id: 'demographics', type: 'demographics', x: 580, y: 580 };
-  nodes.trends = { id: 'trends', type: 'trends', x: 580, y: 760 };
-  nodes.collabs = { id: 'collabs', type: 'collabs', x: 580, y: 960 };
-
-  // Output längst till höger
-  nodes.output = { id: 'output', type: 'output', x: 1480, y: 580 };
-
-  return nodes;
-}
-
-function buildInitialWires() {
-  // Bastjänster auto-kopplade till person
-  return [
-    { from: 'person', to: 'engagement', kind: 'base' },
-    { from: 'person', to: 'demographics', kind: 'base' },
-    { from: 'person', to: 'trends', kind: 'base' },
-    { from: 'person', to: 'collabs', kind: 'base' },
-  ];
+  return {
+    person:       { id:'person',       type:'person',       x:200,  y:700 },
+    engagement:   { id:'engagement',   type:'engagement',   x:580,  y:380 },
+    demographics: { id:'demographics', type:'demographics', x:580,  y:580 },
+    trends:       { id:'trends',       type:'trends',       x:580,  y:760 },
+    collabs:      { id:'collabs',      type:'collabs',      x:580,  y:960 },
+    output:       { id:'output',       type:'output',       x:1480, y:580 },
+  };
 }
 
 state.nodes = buildInitialNodes();
-state.wires = buildInitialWires();
+state.wires = [
+  { from:'person', to:'engagement',   kind:'base' },
+  { from:'person', to:'demographics', kind:'base' },
+  { from:'person', to:'trends',       kind:'base' },
+  { from:'person', to:'collabs',      kind:'base' },
+];
 
-// ============ RENDER WIRES ============
-
+// ============ WIRES ============
 function getPortPos(nodeId, kind) {
   const node = state.nodes[nodeId];
   if (!node) return null;
-  const def = NODE_DEFS[node.type];
   const w = nodeWidth(node.type);
-  const h = nodeTotalHeight(node.type);
-  if (kind === 'output') {
-    return { x: node.x + w, y: node.y + h / 2 };
-  } else {
-    return { x: node.x, y: node.y + h / 2 };
-  }
+  const h = NODE_DEFS[node.type].height;
+  return kind === 'output'
+    ? { x: node.x + w, y: node.y + h / 2 }
+    : { x: node.x,     y: node.y + h / 2 };
 }
-
 function nodeWidth(type) {
   if (type === 'person') return 280;
   if (type === 'output') return 360;
   if (NODE_DEFS[type].kind === 'addon') return 240;
   return 220;
 }
-
-function nodeTotalHeight(type) {
-  // Approximativ höjd för wire-anchor
-  return NODE_DEFS[type].height;
+function bezierPath(x1,y1,x2,y2) {
+  const cp = Math.max(40, Math.abs(x2-x1)*0.5);
+  return `M ${x1} ${y1} C ${x1+cp} ${y1}, ${x2-cp} ${y2}, ${x2} ${y2}`;
 }
-
-function bezierPath(x1, y1, x2, y2) {
-  const dx = Math.abs(x2 - x1);
-  const cp = Math.max(40, dx * 0.5);
-  return `M ${x1} ${y1} C ${x1 + cp} ${y1}, ${x2 - cp} ${y2}, ${x2} ${y2}`;
-}
-
 function renderWires() {
   const svg = document.getElementById('wires');
   let html = '';
-
-  state.wires.forEach((wire, i) => {
-    const from = getPortPos(wire.from, 'output');
-    const to = getPortPos(wire.to, 'input');
-    if (!from || !to) return;
-    const cls = wire.kind === 'base' ? 'wire base' : 'wire live';
-    html += `<path class="${cls}" d="${bezierPath(from.x, from.y, to.x, to.y)}" data-wire="${i}"/>`;
+  state.wires.forEach((wire,i) => {
+    const from = getPortPos(wire.from,'output');
+    const to   = getPortPos(wire.to,'input');
+    if (!from||!to) return;
+    html += `<path class="wire ${wire.kind==='base'?'base':'live'}" d="${bezierPath(from.x,from.y,to.x,to.y)}" data-wire="${i}"/>`;
   });
-
-  // Pågående drag-wire
   if (state.draggingWire) {
     const w = state.draggingWire;
-    html += `<path class="wire dragging" d="${bezierPath(w.fromX, w.fromY, w.toX, w.toY)}"/>`;
+    html += `<path class="wire dragging" d="${bezierPath(w.fromX,w.fromY,w.toX,w.toY)}"/>`;
   }
-
   svg.innerHTML = html;
-
   svg.querySelectorAll('.wire').forEach(p => {
-    p.addEventListener('click', (e) => {
+    p.addEventListener('click', e => {
       e.stopPropagation();
       const i = parseInt(p.dataset.wire);
-      const wire = state.wires[i];
-      if (wire && wire.kind !== 'base') {
-        state.wires.splice(i, 1);
-        renderAll();
-      }
+      if (state.wires[i]?.kind !== 'base') { state.wires.splice(i,1); renderAll(); }
     });
   });
 }
 
-// ============ RENDER NODES ============
-
+// ============ NODES ============
 function renderPersonContent(s) {
-  const switcher = Object.values(SUBJECTS).map(sub => `
-    <button class="switch-btn ${sub.id === s.id ? 'active' : ''}" data-subj="${sub.id}">${sub.initials}</button>
-  `).join('');
+  const sw = Object.values(SUBJECTS).map(sub =>
+    `<button class="switch-btn ${sub.id===s.id?'active':''}" data-subj="${sub.id}">${sub.initials}</button>`
+  ).join('');
   return `
     <div class="node-head">
-      <span class="node-icon" style="background: ${s.color};"></span>
-      <div class="node-titles">
-        <div class="node-title">Subjekt</div>
-        <div class="node-subtitle">${s.followers} följare · SE</div>
-      </div>
+      <span class="node-icon" style="background:${s.color}"></span>
+      <div class="node-titles"><div class="node-title">Subjekt</div><div class="node-subtitle">${s.followers} följare · SE</div></div>
     </div>
     <div class="node-body">
       <div class="person-head">
-        <div class="person-avatar" style="background: ${s.color}22; color: ${s.color};">${s.initials}</div>
-        <div style="min-width:0;">
-          <div class="person-name">${s.name}</div>
-          <div class="person-handle">${s.handle}</div>
-        </div>
+        <div class="person-avatar" style="background:${s.color}22;color:${s.color}">${s.initials}</div>
+        <div><div class="person-name">${s.name}</div><div class="person-handle">${s.handle}</div></div>
       </div>
-      <div class="person-meta">
-        ${s.platforms.map(p => `<span class="platform-pill">${p}</span>`).join('')}
-      </div>
-      <div class="person-switcher">${switcher}</div>
-    </div>
-  `;
+      <div class="person-meta">${s.platforms.map(p=>`<span class="platform-pill">${p}</span>`).join('')}</div>
+      <div class="person-switcher">${sw}</div>
+    </div>`;
 }
-
 function renderBaseContent(type, s) {
   const def = NODE_DEFS[type];
   let body = '';
-
-  if (type === 'engagement') {
-    body = `
-      <div class="svc-data">
-        <div class="svc-row"><span class="svc-label">Engagement</span><span class="svc-val">${s.engagement}%</span></div>
-        <div class="svc-row"><span class="svc-label">Räckvidd/m</span><span class="svc-val">${s.reach}</span></div>
-        <div class="svc-row"><span class="svc-label">Inlägg/v</span><span class="svc-val">${s.posts}</span></div>
-      </div>
-    `;
-  } else if (type === 'demographics') {
-    body = `
-      <div class="svc-data">
-        <div class="svc-row"><span class="svc-label">${s.demoTop}</span><span class="svc-val">${s.demoSplit}%</span></div>
-        <div class="svc-mini-bar"><div class="svc-mini-fill" style="width:${s.demoSplit}%"></div></div>
-      </div>
-    `;
-  } else if (type === 'trends') {
-    const max = Math.max(...s.sparkline);
-    const min = Math.min(...s.sparkline);
-    const range = max - min || 1;
-    const points = s.sparkline.map((v, i) => {
-      const x = (i / (s.sparkline.length - 1)) * 100;
-      const y = 100 - ((v - min) / range) * 100;
-      return `${x},${y}`;
-    }).join(' ');
-    body = `
-      <svg class="svc-spark" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <polyline points="${points}" fill="none" stroke="#86efac" stroke-width="2" vector-effect="non-scaling-stroke"/>
-      </svg>
-      <div class="svc-data" style="margin-top:6px;">
-        <div class="svc-row" style="border:0; padding:0;"><span class="svc-label" style="color:#86efac;">↗ +${s.trendDelta}%</span><span class="svc-val" style="color:#71717a; font-size:10px;">12 mån</span></div>
-      </div>
-    `;
-  } else if (type === 'collabs') {
-    body = `
-      <div class="svc-data">
-        ${s.collabs.slice(0, 4).map(c => `<div class="svc-row"><span class="svc-label">${c}</span></div>`).join('')}
-      </div>
-    `;
-  }
-
-  return `
-    <div class="node-head">
-      <span class="node-icon" style="background: ${def.color};"></span>
-      <div class="node-titles">
-        <div class="node-title">${def.label}</div>
-        <div class="node-subtitle">${def.subtitle}</div>
-      </div>
-      <span class="node-status-tag included">ingår</span>
-    </div>
-    <div class="node-body">${body}</div>
-  `;
+  if (type==='engagement') body=`<div class="svc-data">
+    <div class="svc-row"><span class="svc-label">Engagement</span><span class="svc-val">${s.engagement}%</span></div>
+    <div class="svc-row"><span class="svc-label">Räckvidd/m</span><span class="svc-val">${s.reach}</span></div>
+    <div class="svc-row"><span class="svc-label">Inlägg/v</span><span class="svc-val">${s.posts}</span></div></div>`;
+  else if (type==='demographics') body=`<div class="svc-data">
+    <div class="svc-row"><span class="svc-label">${s.demoTop}</span><span class="svc-val">${s.demoSplit}%</span></div>
+    <div class="svc-mini-bar"><div class="svc-mini-fill" style="width:${s.demoSplit}%"></div></div></div>`;
+  else if (type==='trends') {
+    const max=Math.max(...s.sparkline),min=Math.min(...s.sparkline),range=max-min||1;
+    const pts=s.sparkline.map((v,i)=>`${(i/(s.sparkline.length-1))*100},${100-((v-min)/range)*100}`).join(' ');
+    body=`<svg class="svc-spark" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polyline points="${pts}" fill="none" stroke="#86efac" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="svc-data" style="margin-top:6px"><div class="svc-row" style="border:0;padding:0">
+        <span class="svc-label" style="color:#86efac">↗ +${s.trendDelta}%</span>
+        <span class="svc-val" style="color:var(--text3);font-size:10px">12 mån</span></div></div>`;
+  } else if (type==='collabs') body=`<div class="svc-data">
+    ${s.collabs.slice(0,4).map(c=>`<div class="svc-row"><span class="svc-label">${c}</span></div>`).join('')}</div>`;
+  return `<div class="node-head">
+    <span class="node-icon" style="background:${def.color}"></span>
+    <div class="node-titles"><div class="node-title">${def.label}</div><div class="node-subtitle">${def.subtitle}</div></div>
+    <span class="node-status-tag included">ingår</span></div>
+    <div class="node-body">${body}</div>`;
 }
-
 function renderAddonContent(type, s) {
   const def = NODE_DEFS[type];
-  let body = '';
-
-  if (def.status === 'q3' || def.status === 'q4') {
-    return `
-      <div class="node-head">
-        <span class="node-icon" style="background: #3f3f46;"></span>
-        <div class="node-titles">
-          <div class="node-title">${def.label}</div>
-          <div class="node-subtitle">${def.subtitle}</div>
-        </div>
-        <span class="node-status-tag ${def.status}">${def.status === 'q3' ? 'Q3' : 'Q4'}</span>
-      </div>
-      <div class="node-body" style="text-align:center; color:#52525b; font-size:10px; padding: 16px;">kommer ${def.status === 'q3' ? 'Q3 2026' : 'Q4 2026'}</div>
-    `;
-  }
-
-  if (type === 'focus') {
-    body = `
-      <div class="quote-mini">"${s.focusQuote}"<div style="margin-top:3px; color:#71717a; font-style:normal; font-size:9px;">${s.focusAttr}</div></div>
-      <div class="addon-meta">${s.focusSummary}</div>
-    `;
-  } else if (type === 'curator') {
-    body = `
-      <div class="addon-preview">"${s.curatorTake}"</div>
-      <div class="addon-meta">— Mårten Strassburg, strateg</div>
-    `;
-  } else if (type === 'network') {
-    body = `
-      <div class="addon-preview">${s.networkCount} kopplingar identifierade</div>
-      <div class="addon-meta">agenter, brands, partners, rivaler</div>
-    `;
-  } else if (type === 'custom') {
-    body = `
-      <div class="addon-preview" style="color:#67e8f9; cursor:pointer;">+ Skriv din fråga →</div>
-      <div class="addon-meta">timpris, levereras inom 5 dagar</div>
-    `;
-  }
-
-  return `
+  if (def.status==='q3'||def.status==='q4') return `
     <div class="node-head">
-      <span class="node-icon" style="background: ${def.color};"></span>
-      <div class="node-titles">
-        <div class="node-title">${def.label}</div>
-        <div class="node-subtitle">${def.subtitle}</div>
-      </div>
-      <span class="node-price">${fmt(def.price)} kr</span>
+      <span class="node-icon" style="background:#3f3f46"></span>
+      <div class="node-titles"><div class="node-title">${def.label}</div><div class="node-subtitle">${def.subtitle}</div></div>
+      <span class="node-status-tag ${def.status}">${def.status==='q3'?'Q3':'Q4'}</span>
     </div>
-    <div class="node-body">${body}</div>
-  `;
+    <div class="node-body" style="text-align:center;color:var(--text4);font-size:10px;padding:16px">kommer ${def.status==='q3'?'Q3 2026':'Q4 2026'}</div>`;
+  let body='';
+  if (type==='focus') body=`<div class="quote-mini">"${s.focusQuote}"<div style="margin-top:3px;color:var(--text3);font-style:normal;font-size:9px">${s.focusAttr}</div></div><div class="addon-meta">${s.focusSummary}</div>`;
+  else if (type==='curator') body=`<div class="addon-preview">"${s.curatorTake}"</div><div class="addon-meta">— Mårten Strassburg, strateg</div>`;
+  else if (type==='network') body=`<div class="addon-preview">${s.networkCount} kopplingar identifierade</div><div class="addon-meta">agenter, brands, partners, rivaler</div>`;
+  else if (type==='custom') body=`<div class="addon-preview" style="color:#67e8f9;cursor:pointer">+ Skriv din fråga →</div><div class="addon-meta">timpris, levereras inom 5 dagar</div>`;
+  return `<div class="node-head">
+    <span class="node-icon" style="background:${def.color}"></span>
+    <div class="node-titles"><div class="node-title">${def.label}</div><div class="node-subtitle">${def.subtitle}</div></div>
+    <span class="node-price">${fmt(def.price)} kr</span></div>
+    <div class="node-body">${body}</div>`;
 }
-
 function renderOutputContent() {
   const s = SUBJECTS[state.subject];
-  // Vilka noder är kopplade in i output?
-  const connected = state.wires.filter(w => w.to === 'output').map(w => w.from);
-  const connectedTypes = connected.map(id => state.nodes[id]?.type).filter(Boolean);
-
-  const hasBase = connected.length === 0;
-  const hasAddons = connectedTypes.some(t => NODE_DEFS[t]?.kind === 'addon');
-
-  let preview = '';
-
-  if (connected.length === 0) {
-    preview = `<div class="output-empty">Koppla in noder här för att<br>bygga din dashboard</div>`;
+  const connected = state.wires.filter(w=>w.to==='output').map(w=>w.from);
+  const types = connected.map(id=>state.nodes[id]?.type).filter(Boolean);
+  const hasAddons = types.some(t=>NODE_DEFS[t]?.kind==='addon');
+  let preview='';
+  if (!connected.length) {
+    preview=`<div class="output-empty">Koppla in noder här för att<br>bygga din dashboard</div>`;
   } else {
-    // Subjekt alltid med
-    preview += `
-      <div class="output-section">
-        <div class="output-section-label">SUBJEKT</div>
-        <div class="output-content"><strong style="color:#e4e4e7;">${s.name}</strong> · ${s.followers} · ${s.platforms.join(', ')}</div>
-      </div>
-    `;
-
-    // Bastjänster om kopplade
-    if (connectedTypes.includes('engagement') || connectedTypes.includes('demographics') || connectedTypes.includes('trends')) {
-      preview += `
-        <div class="output-section">
-          <div class="output-section-label">BAS-DATA</div>
-          <div class="output-stat-grid">
-            ${connectedTypes.includes('engagement') ? `<div class="output-stat"><div class="num">${s.engagement}%</div><div class="lbl">engagement</div></div>` : ''}
-            ${connectedTypes.includes('engagement') ? `<div class="output-stat"><div class="num">${s.reach}</div><div class="lbl">räckvidd/m</div></div>` : ''}
-            ${connectedTypes.includes('demographics') ? `<div class="output-stat"><div class="num">${s.demoSplit}%</div><div class="lbl">${s.demoTop}</div></div>` : ''}
-            ${connectedTypes.includes('trends') ? `<div class="output-stat"><div class="num">+${s.trendDelta}%</div><div class="lbl">12 mån</div></div>` : ''}
-          </div>
-        </div>
-      `;
+    preview+=`<div class="output-section"><div class="output-section-label">SUBJEKT</div><div class="output-content"><strong style="color:var(--text)">${s.name}</strong> · ${s.followers} · ${s.platforms.join(', ')}</div></div>`;
+    if (types.includes('engagement')||types.includes('demographics')||types.includes('trends')) {
+      preview+=`<div class="output-section"><div class="output-section-label">BAS-DATA</div><div class="output-stat-grid">
+        ${types.includes('engagement')?`<div class="output-stat"><div class="num">${s.engagement}%</div><div class="lbl">engagement</div></div><div class="output-stat"><div class="num">${s.reach}</div><div class="lbl">räckvidd/m</div></div>`:''}
+        ${types.includes('demographics')?`<div class="output-stat"><div class="num">${s.demoSplit}%</div><div class="lbl">${s.demoTop}</div></div>`:''}
+        ${types.includes('trends')?`<div class="output-stat"><div class="num">+${s.trendDelta}%</div><div class="lbl">12 mån</div></div>`:''}</div></div>`;
     }
-
-    if (connectedTypes.includes('collabs')) {
-      preview += `
-        <div class="output-section">
-          <div class="output-section-label">SAMARBETEN</div>
-          <div class="output-content">${s.collabs.slice(0,3).join(' · ')}</div>
-        </div>
-      `;
-    }
-
-    if (connectedTypes.includes('focus')) {
-      preview += `
-        <div class="output-section">
-          <div class="output-section-label">FOCUS GROUP</div>
-          <div class="output-content" style="font-style:italic;">"${s.focusQuote}"</div>
-        </div>
-      `;
-    }
-
-    if (connectedTypes.includes('curator')) {
-      preview += `
-        <div class="output-section">
-          <div class="output-section-label">CURATOR PICK</div>
-          <div class="output-content">${s.curatorTake}</div>
-        </div>
-      `;
-    }
-
-    if (connectedTypes.includes('network')) {
-      preview += `
-        <div class="output-section">
-          <div class="output-section-label">NETWORK</div>
-          <div class="output-content">${s.networkCount} kopplingar</div>
-        </div>
-      `;
-    }
-
-    if (hasAddons) {
-      preview += `<div class="output-summary">✓ Redo att delas som dashboard</div>`;
-    }
+    if (types.includes('collabs')) preview+=`<div class="output-section"><div class="output-section-label">SAMARBETEN</div><div class="output-content">${s.collabs.slice(0,3).join(' · ')}</div></div>`;
+    if (types.includes('focus')) preview+=`<div class="output-section"><div class="output-section-label">FOCUS GROUP</div><div class="output-content" style="font-style:italic">"${s.focusQuote}"</div></div>`;
+    if (types.includes('curator')) preview+=`<div class="output-section"><div class="output-section-label">CURATOR PICK</div><div class="output-content">${s.curatorTake}</div></div>`;
+    if (types.includes('network')) preview+=`<div class="output-section"><div class="output-section-label">NETWORK</div><div class="output-content">${s.networkCount} kopplingar</div></div>`;
+    if (hasAddons) preview+=`<div class="output-summary">✓ Redo att delas som dashboard</div>`;
   }
-
-  return `
-    <div class="node-head">
-      <span class="node-icon" style="background: #86efac;"></span>
-      <div class="node-titles">
-        <div class="node-title">Dashboard</div>
-        <div class="node-subtitle">live preview · delas via länk</div>
-      </div>
-    </div>
-    <div class="node-body">
-      <div class="output-preview">${preview}</div>
-    </div>
-  `;
+  return `<div class="node-head">
+    <span class="node-icon" style="background:#86efac"></span>
+    <div class="node-titles"><div class="node-title">Dashboard</div><div class="node-subtitle">live preview · delas via länk</div></div></div>
+    <div class="node-body"><div class="output-preview">${preview}</div></div>`;
 }
 
 function renderNodes() {
   const layer = document.getElementById('nodes-layer');
   let html = '';
-
   Object.values(state.nodes).forEach(node => {
     const def = NODE_DEFS[node.type];
     const s = SUBJECTS[state.subject];
-    let content = '';
-    let cls = 'node';
-
-    if (node.type === 'person') {
-      cls += ' person';
-      content = renderPersonContent(s);
-    } else if (def.kind === 'base') {
-      cls += ' base-svc';
-      content = renderBaseContent(node.type, s);
-    } else if (def.kind === 'addon') {
-      cls += ' addon';
-      if (def.status === 'q3' || def.status === 'q4') cls += ' locked';
-      content = renderAddonContent(node.type, s);
-    } else if (node.type === 'output') {
-      cls += ' output';
-      content = renderOutputContent();
+    let cls = 'node', content = '';
+    if (node.type==='person') { cls+=' person'; content=renderPersonContent(s); }
+    else if (def.kind==='base') { cls+=' base-svc'; content=renderBaseContent(node.type,s); }
+    else if (def.kind==='addon') {
+      cls+=' addon';
+      if (def.status==='q3'||def.status==='q4') cls+=' locked';
+      content=renderAddonContent(node.type,s);
+    } else if (node.type==='output') { cls+=' output'; content=renderOutputContent(); }
+    let ports='';
+    if (node.type!=='person') {
+      const ic=state.wires.some(w=>w.to===node.id);
+      ports+=`<div class="port input-port ${ic?'connected':''}" data-node="${node.id}" data-port="input"></div>`;
     }
-
-    // Ports
-    let ports = '';
-    if (node.type !== 'person') {
-      const isConnected = state.wires.some(w => w.to === node.id);
-      ports += `<div class="port input-port ${isConnected ? 'connected' : ''}" data-node="${node.id}" data-port="input"></div>`;
+    if (node.type!=='output') {
+      const oc=state.wires.some(w=>w.from===node.id);
+      ports+=`<div class="port output-port ${oc?'connected':''}" data-node="${node.id}" data-port="output"></div>`;
     }
-    if (node.type !== 'output') {
-      const isConnected = state.wires.some(w => w.from === node.id);
-      ports += `<div class="port output-port ${isConnected ? 'connected' : ''}" data-node="${node.id}" data-port="output"></div>`;
-    }
-
-    html += `<div class="${cls}" style="left: ${node.x}px; top: ${node.y}px;" data-node-id="${node.id}">
-      ${content}
-      ${ports}
-    </div>`;
+    html+=`<div class="${cls}" style="left:${node.x}px;top:${node.y}px" data-node-id="${node.id}">${content}${ports}</div>`;
   });
-
   layer.innerHTML = html;
 
-  // Wire up events
   layer.querySelectorAll('.node').forEach(el => {
     const id = el.dataset.nodeId;
-    el.addEventListener('mousedown', (e) => {
-      // Skip if klick på port eller knapp
-      if (e.target.closest('.port') || e.target.closest('button')) return;
+    el.addEventListener('mousedown', e => {
+      if (e.target.closest('.port')||e.target.closest('button')) return;
       e.stopPropagation();
       state.draggingNode = id;
-      const rect = el.getBoundingClientRect();
-      const canvasRect = document.getElementById('canvas-area').getBoundingClientRect();
-      // Beräkna offset i canvas-koordinater
-      const mouseCanvasX = (e.clientX - canvasRect.left - state.panX) / state.zoom;
-      const mouseCanvasY = (e.clientY - canvasRect.top - state.panY) / state.zoom;
-      state.dragNodeOffset = {
-        x: mouseCanvasX - state.nodes[id].x,
-        y: mouseCanvasY - state.nodes[id].y,
-      };
+      const cr = document.getElementById('canvas-area').getBoundingClientRect();
+      const mx = (e.clientX-cr.left-state.panX)/state.zoom;
+      const my = (e.clientY-cr.top -state.panY)/state.zoom;
+      state.dragNodeOffset = { x: mx-state.nodes[id].x, y: my-state.nodes[id].y };
       el.classList.add('dragging');
     });
   });
-
-  // Subject switcher
   layer.querySelectorAll('.switch-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.subject = btn.dataset.subj;
-      renderAll();
-    });
+    btn.addEventListener('click', e => { e.stopPropagation(); state.subject=btn.dataset.subj; renderAll(); });
   });
-
-  // Port events
   layer.querySelectorAll('.port').forEach(port => {
-    port.addEventListener('mousedown', (e) => {
+    port.addEventListener('mousedown', e => {
       e.stopPropagation();
-      const nodeId = port.dataset.node;
-      const portKind = port.dataset.port;
-      if (portKind !== 'output') return; // Bara starta från output-portar
-      const pos = getPortPos(nodeId, 'output');
-      state.draggingWire = {
-        from: nodeId,
-        fromX: pos.x,
-        fromY: pos.y,
-        toX: pos.x,
-        toY: pos.y,
-      };
+      if (port.dataset.port!=='output') return;
+      const pos = getPortPos(port.dataset.node,'output');
+      state.draggingWire = { from:port.dataset.node, fromX:pos.x, fromY:pos.y, toX:pos.x, toY:pos.y };
       port.classList.add('connecting');
       document.getElementById('canvas-area').classList.add('connecting');
       showHint('Släpp på en input-port för att koppla');
     });
-
-    port.addEventListener('mouseup', (e) => {
+    port.addEventListener('mouseup', e => {
       if (!state.draggingWire) return;
-      const nodeId = port.dataset.node;
-      const portKind = port.dataset.port;
-      if (portKind === 'input' && nodeId !== state.draggingWire.from) {
-        // Förhindra duplicerad
-        const exists = state.wires.some(w => w.from === state.draggingWire.from && w.to === nodeId);
-        if (!exists) {
-          state.wires.push({ from: state.draggingWire.from, to: nodeId, kind: 'live' });
-        }
+      if (port.dataset.port==='input' && port.dataset.node!==state.draggingWire.from) {
+        if (!state.wires.some(w=>w.from===state.draggingWire.from&&w.to===port.dataset.node))
+          state.wires.push({ from:state.draggingWire.from, to:port.dataset.node, kind:'live' });
       }
-      state.draggingWire = null;
-      hideHint();
-      document.querySelectorAll('.port.connecting').forEach(p => p.classList.remove('connecting'));
+      state.draggingWire=null; hideHint();
+      document.querySelectorAll('.port.connecting').forEach(p=>p.classList.remove('connecting'));
       document.getElementById('canvas-area').classList.remove('connecting');
       renderAll();
     });
   });
 }
 
-// ============ RENDER ALL ============
-
-function renderAll() {
-  renderWires();
-  renderNodes();
-  renderTotal();
-  renderAddPanel();
-  applyTransform();
-}
+function renderAll() { renderWires(); renderNodes(); renderTotal(); renderAddPanel(); applyTransform(); }
 
 function renderTotal() {
-  const basePrice = 15000;
-  // Räkna addon-noder som är kopplade in i output
-  const outputConnections = state.wires.filter(w => w.to === 'output').map(w => w.from);
-  const addonConnected = outputConnections.filter(id => {
-    const node = state.nodes[id];
-    return node && NODE_DEFS[node.type]?.kind === 'addon' && NODE_DEFS[node.type]?.status === 'live';
+  const outputConn = state.wires.filter(w=>w.to==='output').map(w=>w.from);
+  const addonConn = outputConn.filter(id=>{
+    const n=state.nodes[id];
+    return n&&NODE_DEFS[n.type]?.kind==='addon'&&NODE_DEFS[n.type]?.status==='live';
   });
-  const extras = addonConnected.reduce((sum, id) => sum + (NODE_DEFS[state.nodes[id].type]?.price || 0), 0);
-  const total = basePrice + extras;
-
-  const totalEl = document.getElementById('total');
-  totalEl.textContent = fmt(total) + ' kr';
-  totalEl.classList.add('pulse');
-  setTimeout(() => totalEl.classList.remove('pulse'), 200);
-
-  document.getElementById('total-detail').textContent =
-    `grundpris + ${addonConnected.length} ${addonConnected.length === 1 ? 'tillägg' : 'tillägg'} kopplade till output`;
-
-  const btn = document.getElementById('share-btn');
-  if (addonConnected.length > 0) {
-    btn.classList.remove('disabled');
-  } else {
-    btn.classList.add('disabled');
-  }
+  const total = 15000 + addonConn.reduce((s,id)=>s+(NODE_DEFS[state.nodes[id].type]?.price||0),0);
+  const el = document.getElementById('total');
+  el.textContent = fmt(total)+' kr'; el.classList.add('pulse');
+  setTimeout(()=>el.classList.remove('pulse'),200);
+  document.getElementById('total-detail').textContent=`grundpris + ${addonConn.length} tillägg kopplade till output`;
+  document.getElementById('share-btn').classList.toggle('disabled', addonConn.length===0);
 }
 
 function renderAddPanel() {
   const el = document.getElementById('add-rows');
-  const addable = Object.entries(NODE_DEFS).filter(([k, w]) => w.kind === 'addon');
-  el.innerHTML = addable.map(([k, w]) => {
-    const exists = !!state.nodes[k];
-    const locked = w.status === 'q3' || w.status === 'q4';
-    return `
-      <div class="add-row ${exists ? 'added' : ''} ${locked ? 'disabled' : ''}" data-key="${k}">
-        <div class="add-row-head">
-          <span class="add-row-name">${w.label}${exists ? ' · på canvas' : ''}</span>
-          <span class="add-row-price">${locked ? (w.status === 'q3' ? 'Q3' : 'Q4') : fmt(w.price) + ' kr'}</span>
-        </div>
-        <div class="add-row-desc">${w.subtitle}</div>
-      </div>
-    `;
+  el.innerHTML = Object.entries(NODE_DEFS).filter(([k,w])=>w.kind==='addon').map(([k,w])=>{
+    const exists=!!state.nodes[k], locked=w.status==='q3'||w.status==='q4';
+    return `<div class="add-row ${exists?'added':''} ${locked?'disabled':''}" data-key="${k}">
+      <div class="add-row-head"><span class="add-row-name">${w.label}${exists?' · på canvas':''}</span>
+      <span class="add-row-price">${locked?(w.status==='q3'?'Q3':'Q4'):fmt(w.price)+' kr'}</span></div>
+      <div class="add-row-desc">${w.subtitle}</div></div>`;
   }).join('');
-  el.querySelectorAll('.add-row').forEach(row => {
-    row.addEventListener('click', () => {
-      if (row.classList.contains('added') || row.classList.contains('disabled')) return;
-      const key = row.dataset.key;
-      // Lägg till nod på canvas, hitta ledig position
-      const usedY = Object.values(state.nodes).filter(n => NODE_DEFS[n.type]?.kind === 'addon').map(n => n.y);
-      let newY = 380;
-      while (usedY.some(y => Math.abs(y - newY) < 180)) newY += 180;
-      state.nodes[key] = { id: key, type: key, x: 1000, y: newY };
+  el.querySelectorAll('.add-row').forEach(row=>{
+    row.addEventListener('click',()=>{
+      if (row.classList.contains('added')||row.classList.contains('disabled')) return;
+      const key=row.dataset.key;
+      const usedY=Object.values(state.nodes).filter(n=>NODE_DEFS[n.type]?.kind==='addon').map(n=>n.y);
+      let newY=380; while (usedY.some(y=>Math.abs(y-newY)<180)) newY+=180;
+      state.nodes[key]={ id:key, type:key, x:1000, y:newY };
       document.getElementById('add-panel').classList.remove('open');
       renderAll();
     });
   });
 }
 
-// ============ TRANSFORM ============
-
 function applyTransform() {
-  const inner = document.getElementById('canvas-inner');
-  inner.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
-  document.getElementById('zoom-val').textContent = Math.round(state.zoom * 100) + '%';
+  document.getElementById('canvas-inner').style.transform=`translate(${state.panX}px,${state.panY}px) scale(${state.zoom})`;
+  document.getElementById('zoom-val').textContent=Math.round(state.zoom*100)+'%';
 }
-
-function setZoom(z, cx, cy) {
-  const newZoom = Math.max(0.2, Math.min(2, z));
-  if (cx !== undefined && cy !== undefined) {
-    const ratio = newZoom / state.zoom;
-    state.panX = cx - (cx - state.panX) * ratio;
-    state.panY = cy - (cy - state.panY) * ratio;
-  }
-  state.zoom = newZoom;
-  applyTransform();
+function setZoom(z,cx,cy) {
+  const nz=Math.max(0.2,Math.min(2,z));
+  if (cx!==undefined) { const r=nz/state.zoom; state.panX=cx-(cx-state.panX)*r; state.panY=cy-(cy-state.panY)*r; }
+  state.zoom=nz; applyTransform();
 }
-
 function fitView() {
-  const area = document.getElementById('canvas-area');
-  const w = area.offsetWidth;
-  const h = area.offsetHeight;
-
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  Object.values(state.nodes).forEach(node => {
-    minX = Math.min(minX, node.x);
-    minY = Math.min(minY, node.y);
-    maxX = Math.max(maxX, node.x + nodeWidth(node.type));
-    maxY = Math.max(maxY, node.y + NODE_DEFS[node.type].height + 60);
+  const area=document.getElementById('canvas-area');
+  const w=area.offsetWidth, h=area.offsetHeight;
+  let mnX=Infinity,mnY=Infinity,mxX=-Infinity,mxY=-Infinity;
+  Object.values(state.nodes).forEach(n=>{
+    mnX=Math.min(mnX,n.x); mnY=Math.min(mnY,n.y);
+    mxX=Math.max(mxX,n.x+nodeWidth(n.type));
+    mxY=Math.max(mxY,n.y+NODE_DEFS[n.type].height+60);
   });
-  const cw = maxX - minX + 200;
-  const ch = maxY - minY + 200;
-  const zoom = Math.min(w / cw, h / ch, 1);
-  state.zoom = Math.max(0.4, zoom);
-  state.panX = (w - cw * state.zoom) / 2 - minX * state.zoom + 100 * state.zoom;
-  state.panY = (h - ch * state.zoom) / 2 - minY * state.zoom + 100 * state.zoom;
+  const cw=mxX-mnX+200, ch=mxY-mnY+200;
+  state.zoom=Math.max(0.4,Math.min(w/cw,h/ch,1));
+  state.panX=(w-cw*state.zoom)/2-mnX*state.zoom+100*state.zoom;
+  state.panY=(h-ch*state.zoom)/2-mnY*state.zoom+100*state.zoom;
   applyTransform();
 }
-
 function autoLayout() {
-  // Person till vänster
-  state.nodes.person.x = 200;
-  state.nodes.person.y = 700;
-
-  // Bastjänster i kolumn
-  const baseTypes = ['engagement', 'demographics', 'trends', 'collabs'];
-  baseTypes.forEach((t, i) => {
-    if (state.nodes[t]) {
-      state.nodes[t].x = 580;
-      state.nodes[t].y = 380 + i * 200;
-    }
-  });
-
-  // Addons i kolumn
-  const addonNodes = Object.values(state.nodes).filter(n => NODE_DEFS[n.type]?.kind === 'addon');
-  addonNodes.forEach((n, i) => {
-    n.x = 1000;
-    n.y = 380 + i * 180;
-  });
-
-  // Output
-  state.nodes.output.x = 1480;
-  state.nodes.output.y = 580;
-
-  renderAll();
-  setTimeout(fitView, 50);
+  state.nodes.person.x=200; state.nodes.person.y=700;
+  ['engagement','demographics','trends','collabs'].forEach((t,i)=>{ if(state.nodes[t]){state.nodes[t].x=580;state.nodes[t].y=380+i*200;} });
+  Object.values(state.nodes).filter(n=>NODE_DEFS[n.type]?.kind==='addon').forEach((n,i)=>{n.x=1000;n.y=380+i*180;});
+  state.nodes.output.x=1480; state.nodes.output.y=580;
+  renderAll(); setTimeout(fitView,50);
 }
-
-// ============ EVENTS ============
 
 const area = document.getElementById('canvas-area');
-
-area.addEventListener('mousedown', (e) => {
-  if (e.target.closest('.node') || e.target.closest('.port')) return;
-  state.isPanning = true;
-  state.panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+area.addEventListener('mousedown', e=>{
+  if (e.target.closest('.node')||e.target.closest('.port')) return;
+  state.isPanning=true; state.panStart={x:e.clientX-state.panX,y:e.clientY-state.panY};
   area.classList.add('panning');
 });
-
-window.addEventListener('mousemove', (e) => {
-  if (state.isPanning) {
-    state.panX = e.clientX - state.panStart.x;
-    state.panY = e.clientY - state.panStart.y;
-    applyTransform();
-    return;
-  }
-
+window.addEventListener('mousemove', e=>{
+  if (state.isPanning) { state.panX=e.clientX-state.panStart.x; state.panY=e.clientY-state.panStart.y; applyTransform(); return; }
   if (state.draggingNode) {
-    const canvasRect = area.getBoundingClientRect();
-    const mouseCanvasX = (e.clientX - canvasRect.left - state.panX) / state.zoom;
-    const mouseCanvasY = (e.clientY - canvasRect.top - state.panY) / state.zoom;
-    state.nodes[state.draggingNode].x = mouseCanvasX - state.dragNodeOffset.x;
-    state.nodes[state.draggingNode].y = mouseCanvasY - state.dragNodeOffset.y;
-    // Render bara wires + node-position, inte allt
-    document.querySelector(`[data-node-id="${state.draggingNode}"]`).style.left = state.nodes[state.draggingNode].x + 'px';
-    document.querySelector(`[data-node-id="${state.draggingNode}"]`).style.top = state.nodes[state.draggingNode].y + 'px';
-    renderWires();
-    return;
+    const cr=area.getBoundingClientRect();
+    state.nodes[state.draggingNode].x=(e.clientX-cr.left-state.panX)/state.zoom-state.dragNodeOffset.x;
+    state.nodes[state.draggingNode].y=(e.clientY-cr.top -state.panY)/state.zoom-state.dragNodeOffset.y;
+    document.querySelector(`[data-node-id="${state.draggingNode}"]`).style.left=state.nodes[state.draggingNode].x+'px';
+    document.querySelector(`[data-node-id="${state.draggingNode}"]`).style.top =state.nodes[state.draggingNode].y+'px';
+    renderWires(); return;
   }
-
   if (state.draggingWire) {
-    const canvasRect = area.getBoundingClientRect();
-    state.draggingWire.toX = (e.clientX - canvasRect.left - state.panX) / state.zoom;
-    state.draggingWire.toY = (e.clientY - canvasRect.top - state.panY) / state.zoom;
+    const cr=area.getBoundingClientRect();
+    state.draggingWire.toX=(e.clientX-cr.left-state.panX)/state.zoom;
+    state.draggingWire.toY=(e.clientY-cr.top -state.panY)/state.zoom;
     renderWires();
   }
 });
-
-window.addEventListener('mouseup', (e) => {
-  if (state.isPanning) {
-    state.isPanning = false;
-    area.classList.remove('panning');
-  }
-  if (state.draggingNode) {
-    document.querySelector(`[data-node-id="${state.draggingNode}"]`)?.classList.remove('dragging');
-    state.draggingNode = null;
-  }
+window.addEventListener('mouseup', e=>{
+  if (state.isPanning) { state.isPanning=false; area.classList.remove('panning'); }
+  if (state.draggingNode) { document.querySelector(`[data-node-id="${state.draggingNode}"]`)?.classList.remove('dragging'); state.draggingNode=null; }
   if (state.draggingWire) {
-    state.draggingWire = null;
-    hideHint();
-    document.querySelectorAll('.port.connecting').forEach(p => p.classList.remove('connecting'));
-    area.classList.remove('connecting');
-    renderAll();
+    state.draggingWire=null; hideHint();
+    document.querySelectorAll('.port.connecting').forEach(p=>p.classList.remove('connecting'));
+    area.classList.remove('connecting'); renderAll();
   }
 });
-
-area.addEventListener('wheel', (e) => {
-  e.preventDefault();
-  const rect = area.getBoundingClientRect();
-  const cx = e.clientX - rect.left;
-  const cy = e.clientY - rect.top;
-  const delta = e.deltaY < 0 ? 1.1 : 0.9;
-  setZoom(state.zoom * delta, cx, cy);
-}, { passive: false });
-
-document.getElementById('zoom-in').addEventListener('click', () => {
-  const r = area.getBoundingClientRect();
-  setZoom(state.zoom * 1.2, r.width / 2, r.height / 2);
-});
-document.getElementById('zoom-out').addEventListener('click', () => {
-  const r = area.getBoundingClientRect();
-  setZoom(state.zoom / 1.2, r.width / 2, r.height / 2);
-});
-document.getElementById('fit-view').addEventListener('click', fitView);
-document.getElementById('auto-layout').addEventListener('click', autoLayout);
-
-document.getElementById('add-node-btn').addEventListener('click', () => {
-  document.getElementById('add-panel').classList.toggle('open');
-});
-document.getElementById('add-panel-close').addEventListener('click', () => {
-  document.getElementById('add-panel').classList.remove('open');
-});
-
-document.getElementById('share-btn').addEventListener('click', () => {
+area.addEventListener('wheel',e=>{ e.preventDefault(); const r=area.getBoundingClientRect(); setZoom(state.zoom*(e.deltaY<0?1.1:0.9),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+document.getElementById('zoom-in').addEventListener('click',()=>{const r=area.getBoundingClientRect();setZoom(state.zoom*1.2,r.width/2,r.height/2);});
+document.getElementById('zoom-out').addEventListener('click',()=>{const r=area.getBoundingClientRect();setZoom(state.zoom/1.2,r.width/2,r.height/2);});
+document.getElementById('fit-view').addEventListener('click',fitView);
+document.getElementById('auto-layout').addEventListener('click',autoLayout);
+document.getElementById('add-node-btn').addEventListener('click',()=>document.getElementById('add-panel').classList.toggle('open'));
+document.getElementById('add-panel-close').addEventListener('click',()=>document.getElementById('add-panel').classList.remove('open'));
+document.getElementById('share-btn').addEventListener('click',()=>{
   if (document.getElementById('share-btn').classList.contains('disabled')) return;
-  const link = `jung.co/intel/${state.subject}-${Date.now().toString(36)}`;
+  const link=`jung.co/intel/${state.subject}-${Date.now().toString(36)}`;
   navigator.clipboard?.writeText(link);
   alert(`Dashboard delad.\n\nLänk kopierad:\n${link}`);
 });
+function showHint(t){const h=document.getElementById('hint');h.textContent=t;h.classList.add('visible');}
+function hideHint(){document.getElementById('hint').classList.remove('visible');}
 
-function showHint(text) {
-  const h = document.getElementById('hint');
-  h.textContent = text;
-  h.classList.add('visible');
-}
-function hideHint() {
-  document.getElementById('hint').classList.remove('visible');
-}
-
-// Init
 renderAll();
-setTimeout(fitView, 100);
-setTimeout(() => {
-  showHint('Klicka + Nod för att lägga till tillägg, sen drag från port till port');
-  setTimeout(hideHint, 4000);
-}, 800);
+setTimeout(fitView,100);
+setTimeout(()=>{showHint('Klicka + Nod för att lägga till tillägg, sen drag från port till port');setTimeout(hideHint,4000);},800);
 </script>
 </body>
 </html>
